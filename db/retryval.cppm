@@ -8,20 +8,20 @@ module;
 
 export module trie;
 
-export template <std::size_t VectorSize> class Trie {
+export template <std::size_t VectorSize> class Retryval {
 public:
-  Trie(std::vector<std::string> foundTokens) : root() {
+  Retryval(std::vector<std::string> foundTokens) : root() {
     for (auto &token : foundTokens) {
       add(token);
     }
   }
 
-  Trie(Trie &&) = delete;
-  Trie(const Trie &) = delete;
-  Trie &operator=(Trie &&) = delete;
-  Trie &operator=(const Trie &) = delete;
+  Retryval(Retryval &&) = delete;
+  Retryval(const Retryval &) = delete;
+  Retryval &operator=(Retryval &&) = delete;
+  Retryval &operator=(const Retryval &) = delete;
 
-  ~Trie() = default;
+  ~Retryval() = default;
 
 private:
   void add(std::string token) { root.add(token); }
@@ -34,10 +34,10 @@ private:
     root.find(token).getVector();
   }
 
-  class TrieNode {
+  class RetryvalNode {
   public:
-    TrieNode() {
-      children = std::unordered_map<char, std::unique_ptr<TrieNode>>();
+    RetryvalNode() {
+      children = std::unordered_map<char, std::unique_ptr<RetryvalNode>>();
       vector = std::array<double, VectorSize>();
     }
 
@@ -46,12 +46,12 @@ private:
         return;
       }
 
-      auto newChildNode = TrieNode();
+      auto newChildNode = RetryvalNode();
       children.insert({token[idx], newChildNode});
       newChildNode.add(token, idx + 1);
     }
 
-    std::optional<TrieNode> find(const std::string &token, int idx = 0) {
+    std::optional<RetryvalNode> find(const std::string &token, int idx = 0) {
       if (idx >= token.length() || !children.contains(token[idx])) {
         return std::nullopt;
       }
@@ -70,8 +70,8 @@ private:
 
   private:
     std::array<double, VectorSize> vector;
-    std::unordered_map<char, std::unique_ptr<TrieNode>> children;
+    std::unordered_map<char, std::unique_ptr<RetryvalNode>> children;
   };
 
-  TrieNode root;
+  RetryvalNode root;
 };
