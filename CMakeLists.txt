@@ -27,7 +27,7 @@ target_sources(database
     PUBLIC
         FILE_SET cxx_modules TYPE CXX_MODULES FILES
             db/bekta.cppm
-            db/trie.cppm
+            db/retryval.cppm
 )
 
 add_library(imdb)
