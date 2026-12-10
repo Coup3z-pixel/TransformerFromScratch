@@ -101,5 +101,5 @@ loadDataset() {
     testY.push_back(std::get<0>(row));
   }
 
-  return std::make_tuple(trainDataset, testDataset);
+  return std::make_tuple(trainX, trainY, testX, testY);
 }
