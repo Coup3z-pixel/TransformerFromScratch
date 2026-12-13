@@ -26,7 +26,6 @@ add_library(database)
 target_sources(database
     PUBLIC
         FILE_SET cxx_modules TYPE CXX_MODULES FILES
-            db/bekta.cppm
             db/retryval.cppm
 )
 
@@ -36,11 +35,12 @@ target_sources(imdb
   PUBLIC
     FILE_SET cxx_modules TYPE CXX_MODULES FILES
       loader/imdb/loader.cppm
+      loader/imdb/tokenizer/bpe.cppm
 )
 
 add_executable(train)
 target_sources(train PRIVATE main.cppm)
 
-target_include_directories(train PRIVATE nn imdb db)
+target_include_directories(train PRIVATE nn imdb database)
 
-target_link_libraries(train PRIVATE NN imdb db)
+target_link_libraries(train PRIVATE NN imdb database)
