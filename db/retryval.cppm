@@ -1,5 +1,7 @@
 module;
 
+#include <array>
+#include <iostream>
 #include <memory>
 #include <optional>
 #include <string>
@@ -8,70 +10,90 @@ module;
 
 export module trie;
 
-export template <std::size_t VectorSize> class Retryval {
+export template <std::size_t VectorSize> class Retrieval {
+private:
+  class RetrievalNode {
+  public:
+    RetrievalNode(std::string token, int idx = 1) {
+      std::cout << token[idx] << "\n";
+
+      if (token.length() == idx) {
+        embedding = std::array<double, VectorSize>();
+        return;
+      }
+
+      children.insert(
+          {token[idx], std::make_unique<RetrievalNode>(token, idx + 1)});
+    }
+
+    void adjust(std::array<double, VectorSize> &delta) {
+      for (auto entry : delta) {
+        embedding += entry;
+      }
+    }
+
+    RetrievalNode *find(std::string token, int idx = 1) {
+      std::cout << token[idx] << "\n";
+      auto it = children.find(token[idx]);
+
+      if (token.length() == idx) {
+        return this;
+      }
+
+      if (it == children.end()) {
+        return nullptr;
+      }
+
+      return it->second->find(token, idx + 1);
+    }
+
+    std::array<double, VectorSize> getEmbedding() { return *embedding; }
+
+  private:
+    std::unordered_map<char, std::unique_ptr<RetrievalNode>> children;
+    std::optional<std::array<double, VectorSize>> embedding;
+  };
+
+  void add(std::string token) {
+    rootChildren.insert({token[0], std::make_unique<RetrievalNode>(token)});
+  }
+
+  std::unordered_map<char, std::unique_ptr<RetrievalNode>> rootChildren;
+
 public:
-  Retryval(std::vector<std::string> foundTokens) : root() {
+  Retrieval(std::vector<std::string> &foundTokens) : rootChildren() {
+
     for (auto &token : foundTokens) {
+      std::cout << token << "\n";
+      std::cout << token[0] << "\n";
       add(token);
     }
   }
 
-  Retryval(Retryval &&) = delete;
-  Retryval(const Retryval &) = delete;
-  Retryval &operator=(Retryval &&) = delete;
-  Retryval &operator=(const Retryval &) = delete;
+  Retrieval(Retrieval &&) = delete;
+  Retrieval(const Retrieval &) = delete;
+  Retrieval &operator=(Retrieval &&) = delete;
+  Retrieval &operator=(const Retrieval &) = delete;
 
-  ~Retryval() = default;
+  ~Retrieval() = default;
 
-private:
-  void add(std::string token) { root.add(token); }
+  RetrievalNode *find(std::string token) {
+    auto it = rootChildren.find(token[0]);
 
-  void adjust(std::string token, std::array<double, VectorSize> delta) {
-    root.find(token).adjust(delta);
+    if (it == rootChildren.end()) {
+      return nullptr;
+    }
+
+    return it->second->find(token);
   }
 
-  std::array<double, VectorSize> get(const std::string &token) {
-    root.find(token).getVector();
+  void adjust(std::string token, std::array<double, VectorSize> &delta) {
+    auto node = find(token);
+
+    if (node == std::nullopt) {
+      return;
+    }
+
+    node->adjust(delta);
   }
-
-  class RetryvalNode {
-  public:
-    RetryvalNode() {
-      children = std::unordered_map<char, std::unique_ptr<RetryvalNode>>();
-      vector = std::array<double, VectorSize>();
-    }
-
-    void add(const std::string &token, int idx = 0) {
-      if (idx >= token.length()) {
-        return;
-      }
-
-      auto newChildNode = RetryvalNode();
-      children.insert({token[idx], newChildNode});
-      newChildNode.add(token, idx + 1);
-    }
-
-    std::optional<RetryvalNode> find(const std::string &token, int idx = 0) {
-      if (idx >= token.length() || !children.contains(token[idx])) {
-        return std::nullopt;
-      }
-
-      auto childNode = children.find(token[idx]);
-      return childNode.find(token, idx + 1);
-    }
-
-    void adjust(const std::array<double, VectorSize> &delta) {
-      for (auto element : vector) {
-        vector += delta;
-      }
-    }
-
-    std::array<double, VectorSize> getVector() { return vector; }
-
-  private:
-    std::array<double, VectorSize> vector;
-    std::unordered_map<char, std::unique_ptr<RetryvalNode>> children;
-  };
-
-  RetryvalNode root;
 };
