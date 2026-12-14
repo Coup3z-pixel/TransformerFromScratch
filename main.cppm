@@ -1,11 +1,15 @@
-#include <iostream>
+#include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
-#include <numeric>
-#include <algorithm>
-#include <random>
 #include <functional>
+#include <iostream>
+#include <numeric>
+#include <optional>
+#include <random>
 #include <ranges>
+#include <string_view>
+#include <vector>
 
 #define MNIST_LABEL_AMOUNTS 10
 
@@ -14,12 +18,18 @@ import nn.Network;
 import nn.ActivationFunction;
 import nn.layers.adjustable.HiddenLayer;
 import nn.layers.adjustable.Adjustable;
+import imdbLoader;
+import bpe;
+import trie;
+import transformer;
+import reverse;
 
+std::vector<std::vector<double>>
+one_state_encode_labels(const std::vector<uint8_t> &raw_labels) {
+  auto one_state_encoded_labels =
+      std::vector<std::vector<double>>(raw_labels.size());
 
-std::vector<std::vector<double>> one_state_encode_labels(const std::vector<uint8_t>& raw_labels) {
-  auto one_state_encoded_labels = std::vector<std::vector<double>>(raw_labels.size());
-
-  for (auto&& [index, label] : std::views::enumerate(raw_labels)) {
+  for (auto &&[index, label] : std::views::enumerate(raw_labels)) {
     one_state_encoded_labels[index] = std::vector<double>(MNIST_LABEL_AMOUNTS);
     one_state_encoded_labels[index][label] = 1.0;
   }
@@ -27,30 +37,65 @@ std::vector<std::vector<double>> one_state_encode_labels(const std::vector<uint8
   return one_state_encoded_labels;
 }
 
+constexpr int VectorSize = 16;
+
+std::vector<std::array<double, VectorSize>> convert(const DataType &dataPoint) {
+  return std::vector<std::array<double, VectorSize>>();
+}
+
 int main() {
-  // TODO: change input size to become input dimension (std::array)
-  Network neural_network = Network(784, {
-      HiddenLayer(512, ActivationFunction::relu),
-      HiddenLayer(256, ActivationFunction::relu),
-      HiddenLayer(128, ActivationFunction::relu),
-      HiddenLayer(64, ActivationFunction::relu),
-      HiddenLayer(MNIST_LABEL_AMOUNTS, ActivationFunction::relu),
-      }, LossFunctions::CatergoricalCross);
 
-  auto [X_train, raw_Y_train] = load_mnist("data/train-images.idx3-ubyte", "data/train-labels.idx1-ubyte");
-  auto [X_test, raw_Y_test] = load_mnist("data/t10k-images.idx3-ubyte", "data/t10k-labels.idx1-ubyte");
+  constexpr TransformerConfig transformerConfig = {VectorSize, 2, 2};
 
-  auto Y_train = one_state_encode_labels(raw_Y_train);
-  auto Y_test = one_state_encode_labels(raw_Y_test);
+  auto tokens = std::vector<std::string>({"1", "2", "3", "4"});
+  auto trieDb = Retrieval<VectorSize>(tokens);
 
-  neural_network.train(
-      X_train,
-      Y_train,
-      X_test,
-      Y_test,
-      20,
-      0.001
-    );
+  const auto &[trainX, trainY, testX, testY] = generateDataset();
 
-  return 0;
+  auto model = Transformer<transformerConfig, DataType>(convert);
+  model.train(trainX, trainY);
+
+  /*
+auto [trainX, trainY, testX, testY] = loadDataset();
+auto test = std::vector<std::string_view>(
+    {"low low low low low"
+     "lower lower widest widest widest"
+     "newest newest newest newest newest newest"
+     "running runner runs ran"
+     "unbelievable unbelievably believable belief"
+     "testing tester tested tests"
+     "aaabdaaabac"});
+auto tokens = learnBPE(trainX);
+for (const auto &item : tokens) {
+  std::cout << item << '\n';
+}
+*/
+
+  /**
+Network neural_network = Network(784, {
+    HiddenLayer(512, ActivationFunction::relu),
+    HiddenLayer(256, ActivationFunction::relu),
+    HiddenLayer(128, ActivationFunction::relu),
+    HiddenLayer(64, ActivationFunction::relu),
+    HiddenLayer(MNIST_LABEL_AMOUNTS, ActivationFunction::relu),
+    }, LossFunctions::CatergoricalCross);
+
+auto [X_train, raw_Y_train] = load_mnist("data/train-images.idx3-ubyte",
+"data/train-labels.idx1-ubyte"); auto [X_test, raw_Y_test] =
+load_mnist("data/t10k-images.idx3-ubyte", "data/t10k-labels.idx1-ubyte");
+
+auto Y_train = one_state_encode_labels(raw_Y_train);
+auto Y_test = one_state_encode_labels(raw_Y_test);
+
+neural_network.train(
+    X_train,
+    Y_train,
+    X_test,
+    Y_test,
+    20,
+    0.001
+  );
+
+return 0;
+*/
 }

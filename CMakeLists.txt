@@ -26,8 +26,20 @@ add_library(database)
 target_sources(database
     PUBLIC
         FILE_SET cxx_modules TYPE CXX_MODULES FILES
-            db/retryval.cppm
+            db/retrieval.cppm
 )
+
+add_library(Transformer)
+
+target_sources(Transformer
+    PUBLIC
+        FILE_SET cxx_modules TYPE CXX_MODULES FILES
+            transformer/Transformer.cppm
+)
+
+target_include_directories(Transformer PRIVATE database NN)
+target_link_libraries(Transformer PRIVATE database NN)
+
 
 add_library(imdb)
 
@@ -38,9 +50,16 @@ target_sources(imdb
       loader/imdb/tokenizer/bpe.cppm
 )
 
+add_library(reverse)
+
+target_sources(reverse
+    PUBLIC
+      FILE_SET cxx_modules TYPE CXX_MODULES FILES
+        loader/reverse/synthesizer.cppm
+)
+
 add_executable(train)
 target_sources(train PRIVATE main.cppm)
 
-target_include_directories(train PRIVATE nn imdb database)
-
-target_link_libraries(train PRIVATE NN imdb database)
+target_include_directories(train PRIVATE NN imdb database Transformer reverse)
+target_link_libraries(train PRIVATE NN imdb database Transformer reverse)
