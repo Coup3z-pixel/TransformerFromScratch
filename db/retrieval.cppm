@@ -2,6 +2,7 @@ module;
 
 #include <array>
 #include <cassert>
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
@@ -22,22 +23,15 @@ class Retrieval {
     RetrievalNode(const std::string& token, int idx)
         : charMapChildren(INIT_BUCKETS) {
       if (token.length() == idx) {
-        embedding = std::array<double, VectorSize>();
+        embeddingId = -1;
       } else {
         insertCurrChar(token, idx);
       }
     }
 
-    void adjust(std::array<double, VectorSize>& delta) {
-      assert(embedding != std::nullopt, "Embedding can't be nullopt");
-      for (auto entry : delta) {
-        embedding += entry;
-      }
-    }
-
     RetrievalNode* find(const std::string& token, int idx = 1) {
       if (token.length() == idx) {
-        if (embedding != std::nullopt) {
+        if (embeddingId != std::nullopt) {
           return this;
         }
         return nullptr;
@@ -54,7 +48,7 @@ class Retrieval {
 
     void add(const std::string& token, int idx = 1) {
       if (token.length() == idx) {
-        embedding = std::array<double, VectorSize>();
+        embeddingId = 0;
         return;
       }
 
@@ -74,11 +68,11 @@ class Retrieval {
       charMapChildren.insert(token[currIdx], newNode);
     }
 
-    std::array<double, VectorSize> getEmbedding() { return *embedding; }
+    std::size_t getembeddingId() { return *embeddingId; }
 
    private:
     CharMap<RetrievalNode> charMapChildren;
-    std::optional<std::array<double, VectorSize>> embedding;
+    std::optional<std::size_t> embeddingId;
   };
 
   void add(const std::string& token) {
@@ -129,16 +123,5 @@ class Retrieval {
     }
 
     return nodePtr->find(token);
-  }
-
-  bool adjust(std::string token, std::array<double, VectorSize>& delta) {
-    auto node = find(token);
-
-    if (node == nullptr) {
-      return false;
-    }
-
-    node->adjust(delta);
-    return true;
   }
 };
