@@ -1,19 +1,3 @@
-// Tests for the `trie` module (db/retrieval.cppm).
-//
-// These tests describe the *intended* behaviour of Retrieval<N>. Some of them
-// fail against the current implementation on purpose; each such test names
-// the bug it documents:
-//
-//   BUG-1  Tokens sharing a prefix are not merged into existing branches, so
-//          later tokens are silently dropped ("cat" then "car" loses "car").
-//   BUG-2  adjust() does not compile once instantiated. Those tests are only
-//          built with -DTRIE_TEST_ADJUST=ON.
-//   BUG-3  An empty token reads out of bounds and recurses forever. That test
-//          is DISABLED_ so it doesn't take the whole binary down; run it with
-//          --gtest_also_run_disabled_tests.
-//   BUG-4  find() on a strict prefix of a stored token returns an internal
-//          node with no embedding instead of nullptr.
-
 #include <gtest/gtest.h>
 
 #include <array>
@@ -91,7 +75,6 @@ TEST(TrieMiss, DivergingSuffixReturnsNull) {
   EXPECT_EQ(trie.find("cab"), nullptr);
 }
 
-// BUG-4: "ca" is only a prefix of "cat", not a token.
 TEST(TrieMiss, StrictPrefixOfTokenReturnsNull) {
   std::vector<std::string> tokens{"cat"};
   Trie trie(tokens);
@@ -133,7 +116,8 @@ TEST(TrieSharedPrefix, PrefixChainAllFound) {
 
 // BUG-1: same chain inserted longest-first. NOTE: this currently passes only
 // because BUG-4 masks it — "a" and "ab" are dropped, but find() still returns
-// the internal nodes of the "abc" chain. Once BUG-4 is fixed it will catch BUG-1.
+// the internal nodes of the "abc" chain. Once BUG-4 is fixed it will catch
+// BUG-1.
 TEST(TrieSharedPrefix, PrefixChainReverseOrderAllFound) {
   std::vector<std::string> tokens{"abc", "ab", "a"};
   Trie trie(tokens);

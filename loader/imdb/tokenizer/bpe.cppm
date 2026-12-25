@@ -70,9 +70,6 @@ std::pair<std::string, std::string> findCommonPair(
     }
   }
 
-  std::cout << currCommonPairFreq << "\n";
-  std::cout << currCommonPair.first << currCommonPair.second << "\n";
-
   return currCommonPair;
 }
 
@@ -114,8 +111,6 @@ generateWordFreqMap(const std::vector<std::string_view> &dataset) {
   std::hash<std::list<std::string>> hasher;
 
   for (const auto &entry : dataset) {
-    std::cout << entry << "\n";
-    std::cout << entry.length() << "\n";
     auto word = std::list<std::string>();
 
     // iterating over each character and splitting via ' '
@@ -142,7 +137,7 @@ generateWordFreqMap(const std::vector<std::string_view> &dataset) {
   return vocabMap;
 }
 
-export std::unordered_set<std::string>
+export std::unordered_set<std::string_view>
 learnBPE(const std::vector<std::string_view> &dataset,
          std::size_t numOfMerges = 40) {
 
@@ -150,19 +145,9 @@ learnBPE(const std::vector<std::string_view> &dataset,
       generateWordFreqMap(dataset);
 
   for (int i{}; i < numOfMerges; i++) {
-    for (const auto &[word, freq] : vocabMap) {
-      std::cout << freq << ": ";
-      for (auto &token : word) {
-        std::cout << token << " ";
-      }
-      std::cout << "\n";
-    }
-
     auto mostCommonPair = findCommonPair(vocabMap);
-
-    std::cout << mostCommonPair.first << mostCommonPair.second << "\n";
     vocabMap = mergePair(vocabMap, mostCommonPair);
   }
 
-  return std::unordered_set<std::string>();
+  return std::unordered_set<std::string_view>();
 }

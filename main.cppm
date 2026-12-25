@@ -38,19 +38,35 @@ one_state_encode_labels(const std::vector<uint8_t> &raw_labels) {
 }
 
 constexpr int VectorSize = 16;
-
-std::vector<std::array<double, VectorSize>> convert(const DataType &dataPoint) {
-  return std::vector<std::array<double, VectorSize>>();
-}
+constexpr int NumOfAttentionHeads = 2;
+constexpr int NumOfEncodingLayers = 2;
 
 int main() {
 
-  constexpr TransformerConfig transformerConfig = {VectorSize, 2, 2};
+  constexpr TransformerConfig transformerConfig = {
+      VectorSize, NumOfAttentionHeads, NumOfEncodingLayers};
 
   auto tokens = std::vector<std::string>({"1", "2", "3", "4"});
   auto trieDb = Retrieval<VectorSize>(tokens);
 
   const auto &[trainX, trainY, testX, testY] = generateDataset();
+
+  auto convert = [&trieDb](const DataType &dataPoint) {
+    auto vector = std::vector<double>();
+    vector.reserve(dataPoint.size() * VectorSize);
+
+    for (std::string_view token : dataPoint) {
+      auto node = trieDb.find(std::string(token));
+
+      if (node == nullptr) {
+      } else {
+        auto embedding = node->getEmbedding();
+        vector.insert(vector.end(), embedding.begin(), embedding.end());
+      }
+    }
+
+    return vector;
+  };
 
   auto model = Transformer<transformerConfig, DataType>(convert);
   model.train(trainX, trainY);

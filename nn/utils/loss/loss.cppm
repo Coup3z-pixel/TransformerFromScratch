@@ -1,54 +1,51 @@
 module;
 
-#include <vector>
 #include <cmath>
 #include <iostream>
+#include <vector>
 
 export module loss;
 
 import vector_utils;
 
-export enum class LossFunctions {
-  MeanSquared,
-  CatergoricalCross
-};
+export enum class LossFunctions { MeanSquared, CatergoricalCross };
 
 export double mse_loss(std::vector<double> pred_y, std::vector<double> true_y) {
   return 0.5 * std::pow((pred_y[0] - true_y[0]), 2);
 }
 
-export std::vector<double> mse_deriv_loss(
-    const std::vector<double>& pred_y,
-    const std::vector<double>& true_y
-    ) {
+export std::vector<double> mse_deriv_loss(const std::vector<double> &pred_y,
+                                          const std::vector<double> &true_y) {
   return std::vector<double>(1, pred_y[0] - true_y[0]);
 }
 
-std::vector<double> softmax(const std::vector<double>& input) {
-    if (input.empty()) return {};
+std::vector<double> softmax(const std::vector<double> &input) {
+  if (input.empty())
+    return {};
 
-    double max_el = *std::max_element(input.begin(), input.end());
+  double max_el = *std::max_element(input.begin(), input.end());
 
-    std::vector<double> output(input.size());
-    double sum = 0.0;
+  std::vector<double> output(input.size());
+  double sum = 0.0;
 
-    // Compute exponentials and their total sum
-    for (size_t i = 0; i < input.size(); ++i) {
-        output[i] = std::exp(input[i] - max_el);
-        sum += output[i];
-    }
+  // Compute exponentials and their total sum
+  for (size_t i = 0; i < input.size(); ++i) {
+    output[i] = std::exp(input[i] - max_el);
+    sum += output[i];
+  }
 
-    // Divide each element by the sum to get probabilities
-    // Multiplying by the reciprocal is faster than repeated division
-    double reciprocal_sum = 1.0 / sum;
-    for (size_t i = 0; i < output.size(); ++i) {
-        output[i] *= reciprocal_sum;
-    }
+  // Divide each element by the sum to get probabilities
+  // Multiplying by the reciprocal is faster than repeated division
+  double reciprocal_sum = 1.0 / sum;
+  for (size_t i = 0; i < output.size(); ++i) {
+    output[i] *= reciprocal_sum;
+  }
 
-    return output;
+  return output;
 }
 
-export double cce_loss(const std::vector<double>& pred_y, const std::vector<double>& true_y) {
+export double cce_loss(const std::vector<double> &pred_y,
+                       const std::vector<double> &true_y) {
   auto softmax_pred_y = softmax(pred_y);
 
   double loss = 0;
@@ -60,7 +57,8 @@ export double cce_loss(const std::vector<double>& pred_y, const std::vector<doub
   return loss;
 }
 
-export std::vector<double> cce_deriv_loss(const std::vector<double>& pred_y, const std::vector<double>& true_y) {
+export std::vector<double> cce_deriv_loss(const std::vector<double> &pred_y,
+                                          const std::vector<double> &true_y) {
   auto output_layer_derivative = std::vector<double>(pred_y.size());
 
   auto softmax_pred_y = softmax(pred_y);

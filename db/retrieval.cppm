@@ -1,6 +1,7 @@
 module;
 
 #include <array>
+#include <cassert>
 #include <iostream>
 #include <memory>
 #include <optional>
@@ -26,6 +27,7 @@ private:
     }
 
     void adjust(std::array<double, VectorSize> &delta) {
+      assert(embedding != std::nullopt, "Embedding can't be nullopt");
       for (auto entry : delta) {
         embedding += entry;
       }
