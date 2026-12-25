@@ -101,8 +101,7 @@ class Retrieval {
   std::unordered_map<char, std::unique_ptr<RetrievalNode>> rootChildren;
 
  public:
-  Retrieval(std::vector<std::string>& foundTokens)
-      : rootChildren(), newChildren(7) {
+  Retrieval(std::vector<std::string>& foundTokens) : rootChildren() {
     for (auto& token : foundTokens) {
       if (emptyString(token)) {
         continue;
