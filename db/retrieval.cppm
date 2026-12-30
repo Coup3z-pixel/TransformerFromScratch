@@ -5,6 +5,7 @@ module;
 #include <cstddef>
 #include <memory>
 #include <optional>
+#include <queue>
 #include <string>
 #include <vector>
 
@@ -95,6 +96,8 @@ class Retrieval {
   bool emptyString(const std::string& token) { return token.length() == 0; }
 
   CharMap<RetrievalNode> charMapChildren;
+
+  void flattenTrie() { ; }
 
  public:
   Retrieval(std::vector<std::string>& foundTokens)
